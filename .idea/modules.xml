@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/alon_back.iml" filepath="$PROJECT_DIR$/alon_back.iml" />
+      <module fileurl="file://$PROJECT_DIR$/alon.iml" filepath="$PROJECT_DIR$/alon.iml" />
     </modules>
   </component>
 </project>

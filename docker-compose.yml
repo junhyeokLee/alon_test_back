@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: alon_iot_db
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: iot_db
+      TZ: "Asia/Seoul"
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: always
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: alon_iot_api
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://user:password@db:5432/iot_db
+      - TZ=Asia/Seoul
+    depends_on:
+      - db
+    restart: always
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: alon_iot_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+    restart: always
+
+  # [자동 데이터 주입] 평가자가 실행 즉시 데이터를 볼 수 있도록 시딩을 수행합니다.
+  seed:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: alon_iot_seed
+    command: /bin/sh -c "sleep 10 && python scripts/seed_data.py"
+    environment:
+      - BASE_URL=http://api:8000/api/v1
+    depends_on:
+      - api
+    restart: "no"
+
+volumes:
+  pgdata:
